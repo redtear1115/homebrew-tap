@@ -1,8 +1,8 @@
 class Marsdawn < Formula
   desc "Command-line Markdown to PDF renderer"
   homepage "https://marsdawn.southern-light.dev"
-  url "https://github.com/redtear1115/mars-dawn-kit/archive/refs/tags/0.7.8.tar.gz"
-  sha256 "b5b55a5182c992048d07917e69e5015b4b2613ba1b2f1977e3ed75270e68d937"
+  url "https://github.com/redtear1115/mars-dawn-kit/archive/refs/tags/0.7.9.tar.gz"
+  sha256 "90937a36ecef043e9d05694feb870c14aae460a13762b51cfe6900500c2a44a0"
   license "Apache-2.0"
   head "https://github.com/redtear1115/mars-dawn-kit.git", branch: "main"
 
