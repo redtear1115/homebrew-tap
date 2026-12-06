@@ -20,6 +20,8 @@ This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 built here: `tests.yml` builds it with `brew test-bot` on the version-bump PR, and `publish.yml`
 (`brew pr-pull`) attaches it to a release on this tap and commits the `bottle do` block. A version bump is a
 release event, not something to send as an unprompted PR against a version that isn't out yet.
+The bump PR updates `url` and `sha256` and removes the entire `bottle do` block and any
+`revision` line. Follow [RELEASING.md](RELEASING.md) to publish it.
 
 ## Build and test locally
 
@@ -38,5 +40,5 @@ pouring the built bottle on runners that can't build it.
 
 Keep pull requests small and focused — most changes here touch the formula, a workflow, or one of
 the `.github/scripts/` helpers, not several at once. Describe what changed and why. CI (`test-bot`,
-`refuses-without-xcode-26`, and `install-check` on pull requests) has to be green; `pour-check` runs
-only on pull requests that change a formula, and is skipped otherwise.
+`refuses-without-xcode-26`, `install-check`, and `bottle-version` on pull requests) has to be green.
+`pour-check` runs only on pull requests that change a formula, and is skipped otherwise.

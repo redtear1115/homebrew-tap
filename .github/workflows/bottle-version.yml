@@ -1,0 +1,33 @@
+name: Bottle version
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bottle-version:
+    name: bottle-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Test the bottle version guard
+        run: ruby .github/scripts/check-bottle-version-test.rb
+      - name: Check formula bottle versions
+        # PRs may omit the bottle block for publishing. Main requires a matching bottle.
+        # Pushes by publish.yml with GITHUB_TOKEN do not trigger workflows. The daily schedule covers them.
+        run: |
+          args=()
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            args+=(--require-bottle)
+          fi
+          ruby .github/scripts/check-bottle-version.rb "${args[@]}"
