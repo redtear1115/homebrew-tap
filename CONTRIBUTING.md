@@ -40,5 +40,7 @@ pouring the built bottle on runners that can't build it.
 
 Keep pull requests small and focused — most changes here touch the formula, a workflow, or one of
 the `.github/scripts/` helpers, not several at once. Describe what changed and why. CI (`test-bot`,
-`refuses-without-xcode-26`, `install-check`, and `bottle-version` on pull requests) has to be green.
-`pour-check` runs only on pull requests that change a formula, and is skipped otherwise.
+`refuses-without-xcode-26`, `install`, `bottle-version` and `publish-tests` on pull requests) has
+to be green. `pour-check` runs only on pull requests that change a formula, and is skipped
+otherwise. `formula-via-pr-pull` is red on every pull request that changes `Formula/`, by design:
+those pull requests are published with `publish.yml`, never merged (see [RELEASING.md](RELEASING.md)).
