@@ -161,6 +161,14 @@ class PublishWorkflowTest < Minitest::Test
     refute(text.any? { |s| s.include?(KEY) })
     refute(text.any? { |s| s.include?("git-try-push") })
     refute(text.any? { |s| s.match?(/\bgit\b.*\bpush\b/) })
+    bundle = body.fetch("steps").find { |s| s["run"].to_s.include?("bundle create") }
+    lines = bundle["run"].lines
+    stop = lines.index { |l| l.include?('echo "::stop-commands::$token"') }
+    log_line = lines.index { |l| l.include?(" log ") }
+    resume = lines.index { |l| l.include?('echo "::$token::"') }
+    assert_equal 3, [stop, log_line, resume].compact.length
+    assert_operator stop, :<, log_line
+    assert_operator log_line, :<, resume
     upload = body.fetch("steps").find { |s| s["uses"].to_s.start_with?("actions/upload-artifact@") }
     assert_equal "publish-bundle", upload.dig("with", "name")
     assert_equal "${{ runner.temp }}/publish-bundle/publish.bundle", upload.dig("with", "path")
