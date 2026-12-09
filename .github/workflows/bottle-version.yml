@@ -24,7 +24,8 @@ jobs:
         run: ruby .github/scripts/check-bottle-version-test.rb
       - name: Check formula bottle versions
         # PRs may omit the bottle block for publishing. Main requires a matching bottle.
-        # Pushes by publish.yml with GITHUB_TOKEN do not trigger workflows. The daily schedule covers them.
+        # publish.yml pushes main with a deploy key, which is expected to trigger this check (not yet
+        # observed). The daily schedule covers main either way.
         run: |
           args=()
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then
