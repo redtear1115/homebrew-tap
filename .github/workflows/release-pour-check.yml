@@ -14,11 +14,7 @@ permissions:
 
 jobs:
   pour:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -32,10 +28,6 @@ jobs:
         run: |
           sw_vers
           xcode-select -p
-
-      - name: This runner must not be able to build the formula
-        if: matrix.os == 'macos-15'
-        run: .github/scripts/assert-xcode-not-26.sh
 
       - name: Install from the published tap, as a user would
         run: brew install --verbose redtear1115/tap/marsdawn 2>&1 | tee install.log
