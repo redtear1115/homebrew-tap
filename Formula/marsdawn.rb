@@ -1,19 +1,13 @@
 class Marsdawn < Formula
   desc "Command-line Markdown to PDF renderer"
   homepage "https://marsdawn.southern-light.dev"
-  url "https://github.com/redtear1115/mars-dawn-kit/archive/refs/tags/0.7.10.tar.gz"
-  sha256 "2276cc8b9a7cb06ccc4e1d5e17e38a5c04368101c64623f3515b10dcaa7c2f8a"
+  url "https://github.com/redtear1115/mars-dawn-kit/archive/refs/tags/0.8.0.tar.gz"
+  sha256 "96b0122e4aa44afe610021b581925b34d071357f7be485421a0b0481c924a5f0"
   license "Apache-2.0"
   head "https://github.com/redtear1115/mars-dawn-kit.git", branch: "main"
 
-  bottle do
-    root_url "https://github.com/redtear1115/homebrew-tap/releases/download/marsdawn-0.7.10"
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a571d041386630950881629845ecc37bf288a9c67c5eb0bd5032fc9ad42f7685"
-  end
-
   depends_on xcode: ["26.0", :build]
-  depends_on macos: :sequoia
+  depends_on macos: :tahoe
 
   def install
     system "swift", "build", "--disable-sandbox", "-c", "release", "--product", "marsdawn"
