@@ -7,7 +7,7 @@ class Marsdawn < Formula
   head "https://github.com/redtear1115/mars-dawn-kit.git", branch: "main"
 
   depends_on xcode: ["26.0", :build]
-  depends_on macos: :sequoia
+  depends_on macos: :tahoe
 
   def install
     system "swift", "build", "--disable-sandbox", "-c", "release", "--product", "marsdawn"
