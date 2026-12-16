@@ -6,6 +6,11 @@ class Marsdawn < Formula
   license "Apache-2.0"
   head "https://github.com/redtear1115/mars-dawn-kit.git", branch: "main"
 
+  bottle do
+    root_url "https://github.com/redtear1115/homebrew-tap/releases/download/marsdawn-0.8.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe: "5aaa7167a66fca736f6c487527823d04389688725051bd76c1f4a91934d9fb74"
+  end
+
   depends_on xcode: ["26.0", :build]
   depends_on macos: :tahoe
 
