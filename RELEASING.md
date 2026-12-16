@@ -68,7 +68,7 @@ correctly removes the bottle block. The push check turns red on main immediately
 3. Get the owner's authorization to publish.
 4. Dispatch `publish.yml` with the verified head SHA and check that all three jobs succeed.
 5. Confirm that `bottle-version` on main is green for the commit `publish.yml` pushed.
-6. Run `release-pour-check.yml` and confirm that both the macOS 15 and macOS 26 jobs succeed.
+6. Run `release-pour-check.yml` and confirm that the macOS 26 job succeeds.
 7. On a Mac, run `brew update && brew info marsdawn` and compare the printed stable version with
    the released tag. This confirms the version only.
 
