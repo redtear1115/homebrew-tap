@@ -79,6 +79,10 @@ secrets or rulesets. It also cannot run `publish.yml`: a pull request can't disp
 `preflight` and `push` only run on main. Its scripts and workflow rules are checked by
 `publish-tests.yml` instead. The owner does these steps by hand, in this order.
 
+As of 2026-12-25, steps 4 and 5 are done: the three-job `publish.yml` is on main and
+[run 49807844919](https://github.com/redtear1115/homebrew-tap/actions/runs/49807844919) pushed main
+with the deploy key. The ruleset (steps 6 to 8) doesn't exist yet. Re-check step 3 before step 6.
+
 1. Verify the code pull request, but **don't merge it yet**.
 2. In a throwaway test repository owned by the same personal account, confirm that a deploy key
    can be added as a ruleset bypass actor (REST actor type `DeployKey`). If it can't, stop here:
@@ -99,7 +103,11 @@ secrets or rulesets. It also cannot run `publish.yml`: a pull request can't disp
 4. Merge the code pull request. From now on `formula-via-pr-pull` is red on every bump PR.
 5. At the next release, follow the release checklist and confirm `push` fast-forwards main with
    the deploy key. No new ruleset exists yet.
-6. After that release succeeds, create a **new** ruleset for `main` and leave `protect main` as it
+6. After that release succeeds, first re-check steps 3.3 to 3.5 in the repository settings: the
+   `publish` environment allows only the branch `main`, `PUBLISH_DEPLOY_KEY` is an environment
+   secret and not a repository secret, and there is exactly one deploy key with write access. An
+   environment that a workflow run created by itself has no branch restriction until you add one.
+   Then create a **new** ruleset for `main` and leave `protect main` as it
    is:
    - Require the status check `formula-via-pr-pull`, with **GitHub Actions** as its only source.
    - Bypass list: only the deploy key (`DeployKey`, mode **always**). No admin, no role, no
@@ -109,6 +117,20 @@ secrets or rulesets. It also cannot run `publish.yml`: a pull request can't disp
      that a PR changing anything else can.
 7. If the next release's `push` is then rejected, set the new ruleset to **Disabled**, use
    **Re-run failed jobs** on that run, and report it. Don't widen the bypass list.
+8. To require CI and pull requests on main ([issue #17](https://github.com/redtear1115/homebrew-tap/issues/17)),
+   edit the ruleset from step 6, not `protect main`, so one **Disabled** switch still turns off
+   everything added here and the deploy key bypass covers it:
+   - Add `test-bot`, `install` and `bottle-version` to the required status checks, each with
+     **GitHub Actions** as its source. These run on every pull request. Don't require `pour-check`,
+     which is skipped on most pull requests, or `pour` from `release-pour-check.yml`, which never
+     runs on one. `publish-tests` also runs on every pull request; requiring it is optional.
+   - Turn on **Require a pull request before merging** with **0** required approvals. This account
+     can't approve its own pull requests.
+   - Open a pull request that changes only a document and confirm that the required checks all
+     report and it can be merged. If a check stays at "Expected", remove it from the list.
+
+   While `bottle-version` is required, it can block unrelated pull requests if main is broken. Fix
+   the formula with `publish.yml`, or set the ruleset to **Disabled** while you fix it.
 
 ### Where publish.yml stops
 
@@ -120,6 +142,7 @@ secrets or rulesets. It also cannot run `publish.yml`: a pull request can't disp
 | Dispatched from a branch other than main | `preflight` and `push` are skipped by `if: github.ref == 'refs/heads/main'`, so `pr-pull` is skipped too. |
 | Steps 3–5 done, before step 6 | Publishing works. Nothing stops the Merge button yet. |
 | Step 6 done, bypass not effective | `push` is rejected after the bottle is uploaded; see step 7. |
+| Step 8 done | Same as step 6: the rules added there are in the same ruleset, so the same bypass covers them. |
 
 ## Design limits and residual risks
 
@@ -144,10 +167,11 @@ These are known and accepted for now. P levels: P1 is the most serious.
 - **Only `Formula/` is guarded (P3).** `formula-via-pr-pull` doesn't stop button merges of other
   files, including workflows.
 - **Emergency revert (P4).** Reverting a formula change with the button needs the new ruleset set
-  to **Disabled** first.
-- **Pushes by the deploy key start workflows (P4, inferred, 未驗).** Unlike `GITHUB_TOKEN` pushes,
-  a deploy key push to main is expected to trigger `tests.yml`, `bottle-version.yml` and
-  `publish-tests.yml`.
+  to **Disabled** first. After step 8, so does any direct push to main. Set it back to **Active**
+  afterwards.
+- **Pushes by the deploy key start workflows (P4).** Unlike `GITHUB_TOKEN` pushes, a deploy key
+  push to main triggers `tests.yml`, `bottle-version.yml` and `publish-tests.yml` (seen on the
+  0.8.0 release commit).
 - **What `push` accepts (P4).** Only changes to existing `Formula/*.rb` files, ending with a bottle
   commit. A pull request that adds, deletes or renames a formula, or changes anything outside
   `Formula/`, can't be published with `publish.yml`.
